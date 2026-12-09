@@ -21,6 +21,14 @@ public class Corredor {
         
     }
 
+    //En lugar de implementar la interfaz Clonable 
+    //Metodo es nuestro patron prototype para clonar mi corredor con un metodo explicito 
+    public Corredor copiar(String name ){
+        return  new Corredor(name, this.x, this.color);
+
+    } 
+    
+
 
 
     

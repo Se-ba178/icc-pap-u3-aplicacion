@@ -30,13 +30,33 @@ public class Ventana extends JFrame{
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
         JPanel controles= new JPanel();
+
+        for(String name : new String[]{"A", "B"}){
+            JButton btnClonar = new JButton("Clonar " + name );
+            btnClonar.addActionListener(e -> {
+                pista.clonar(name);
+        });
+
+        controles.add(btnClonar);
+        }
         controles.add(estado);
         // Frame -> controles
         add(controles,BorderLayout.SOUTH);
 
         Timer refresco=new Timer(30,null);
+
         refresco.addActionListener(e ->{
             Pista.Vista vista=pista.vista();
+
+            int alto = Math.max(300, 45 + vista.corredores().size() * ALTO);
+
+            if(lienzo.getPreferredSize().height != alto){
+                lienzo.setPreferredSize(
+                    new Dimension (IZQ + pista.meta() + 65 ,alto));
+                lienzo.revalidate();
+
+            }
+
             lienzo.repaint();
 
             if(vista.ganador() !=null){

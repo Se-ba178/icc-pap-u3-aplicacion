@@ -7,6 +7,7 @@ public class App {
             Pista pista= new Pista(1000);
             pista.agregar(new Corredor("A", 0, Color.BLUE));
             pista.agregar(new Corredor("B", 0, Color.GREEN));
+            
             new Ventana(pista).setVisible(true);
             pista.iniciar();
         });

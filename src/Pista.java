@@ -3,12 +3,16 @@ import java.util.List;
 import java.awt.*;
 
 public class Pista {
+
     public static final int LADO=28;
 
     private final int meta;
     private final List<Corredor> corredores;
     private String ganador;
     private boolean iniciada;
+
+    private int secuencia;
+
 
     public int meta(){
         return meta;
@@ -66,6 +70,28 @@ public class Pista {
         //.map-- > voy a mapear
         //Funcion lambda es un return 
         //To list-->crea una lista 
+    }
+
+    //Todo este bloque hace que no se siga ejecutando pese a ya haberlo encontrado 
+    
+    public synchronized void clonar(String nombre){
+        
+        if(!iniciada || ganador !=null){
+            return ;
+        }
+        for(Corredor c : corredores){
+            if(c.nombre.equals(nombre)){
+                Corredor clone = c.copiar(nombre + " - " + (++secuencia));
+                corredores.add(clone);
+
+                //Nuevo hilo con la info del corredor clonado
+                new HiloCorredor(this, clone).start();
+
+                return;
+            }
+
+        }
+
     }
     
 }
