@@ -119,4 +119,11 @@ public class Pista {
         primary = !primary;
         iniciar();
     }
+    public synchronized void acelerar(String name){
+        for (Corredor corredore : corredores) {
+            corredore.acelerar(ganador == null && corredore.nombre.equals(name));
+            
+        }
+
+    }
 }
