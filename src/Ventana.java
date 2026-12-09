@@ -40,7 +40,8 @@ public class Ventana extends JFrame{
         controles.add(btnClonar);
         }
         controles.add(estado);
-        // Frame -> controles
+        
+
         add(controles,BorderLayout.SOUTH);
 
         Timer refresco=new Timer(30,null);
@@ -67,6 +68,20 @@ public class Ventana extends JFrame{
 
         });
         refresco.start();
+
+        JButton btnReinicar = new JButton("Reiniciar");
+        btnReinicar.addActionListener(e ->{
+            pista.reiniciar();
+            estado.setText("En carrera ");
+            refresco.restart();
+            lienzo.repaint();
+        });
+
+        controles.add(btnReinicar);
+
+
+
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);

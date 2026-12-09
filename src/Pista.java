@@ -1,97 +1,122 @@
+import java.awt.Color;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.awt.*;
+import java.util.Set;
 
 public class Pista {
 
-    public static final int LADO=28;
+    public static final int LADO = 28;
 
     private final int meta;
     private final List<Corredor> corredores;
+    private final Set<HiloCorredor> procesos;
+
     private String ganador;
     private boolean iniciada;
 
+    private boolean primary;
+
     private int secuencia;
 
+    public Pista(int meta) {
+        this.meta = meta;
+        corredores = new ArrayList<>();
+        procesos = new LinkedHashSet<>();
+        primary = true;
+    }
 
-    public int meta(){
+    public int meta() {
         return meta;
     }
 
-
-    public Pista(int meta){
-        this.meta=meta;
-        corredores= new ArrayList<>();
-    }
-
-    public synchronized void agregar(Corredor c){
-        if(iniciada){
-            throw new IllegalStateException("Carrera Iniciada");
-
+    public synchronized void agregar(Corredor c) {
+        if (iniciada) {
+            throw new IllegalStateException("Carrera iniciada");
         }
         corredores.add(c);
     }
-    public synchronized void iniciar(){
-        if(iniciada){
-            return ;
-        }
-        iniciada=true;
-        for(Corredor c: corredores)
-            new HiloCorredor(this, c).start();
-        
 
+    public synchronized void iniciar() {
+        if (iniciada)
+            return;
+        iniciada = true;
+        for (Corredor c : corredores) {
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            procesos.add(hilo);
+            hilo.start();
+        }
     }
 
-    public synchronized boolean avanzar(Corredor c){
-        if(ganador != null)
+    public synchronized boolean avanzar(Corredor c) {
+        if (ganador != null)
             return false;
-        
-        c.x=Math.min(meta - LADO,c.x + c.paso());
 
-        if(c.x + LADO >= meta){
-            ganador=c.nombre;
+        c.x = Math.min(meta - LADO, c.x + c.paso());
+
+        if (c.x + LADO >= meta) {
+            ganador = c.nombre;
         }
-        return ganador== null;
-
+        return ganador == null;
     }
-    public synchronized long pausa(Corredor c){
+
+    public synchronized long pausa(Corredor c) {
         return c.pausa();
     }
 
-    public record Estado(String nombre,int x, Color color){
+    public record Estado(String nombre, int x, Color color) {
     }
+
     public record Vista(List<Estado> corredores, String ganador) {
     }
 
-    public synchronized Vista vista(){
-        return new Vista(corredores.stream().map(c -> new Estado(c.nombre,c.x,c.color)).toList(),ganador);
-
-        //Stream -> flujo de datos, recorre tdos los datos es un for each
-        //.map-- > voy a mapear
-        //Funcion lambda es un return 
-        //To list-->crea una lista 
+    public synchronized Vista vista() {
+        return new Vista(
+                corredores.stream()
+                        .map(c -> new Estado(c.nombre, c.x, c.color))
+                        .toList(),
+                ganador);
     }
 
-    //Todo este bloque hace que no se siga ejecutando pese a ya haberlo encontrado 
-    
-    public synchronized void clonar(String nombre){
-        
-        if(!iniciada || ganador !=null){
-            return ;
+    public synchronized void clonar(String nombre) {
+        if (!iniciada || ganador != null) {
+            return;
         }
-        for(Corredor c : corredores){
-            if(c.nombre.equals(nombre)){
+
+        for (Corredor c : corredores) {
+            if (c.nombre.equals(nombre)) {
+                // CLONADO LA INSTACIA DE UN CORREDOR (info que esta dentro del hilo)
                 Corredor clone = c.copiar(nombre + " - " + (++secuencia));
+
                 corredores.add(clone);
 
-                //Nuevo hilo con la info del corredor clonado
-                new HiloCorredor(this, clone).start();
+                /// Nuwvo hilo con la info del corredor clonado
+
+                HiloCorredor hilo = new HiloCorredor(this, clone);
+                procesos.add(hilo);
+                hilo.start();
 
                 return;
             }
 
         }
-
     }
-    
+
+    public void reiniciar() {
+        ganador = null;
+        iniciada = false;
+        secuencia = 0;
+
+        corredores.clear();
+        for (HiloCorredor proceso : procesos) {
+            proceso.interrupt();
+        }
+        procesos.clear();
+
+        corredores.add(new Corredor("A", 0, primary ? Color.BLUE : Color.RED));
+        corredores.add(new Corredor("B", 0, primary ? Color.YELLOW : Color.GREEN));
+
+        primary = !primary;
+        iniciar();
+    }
 }
