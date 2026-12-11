@@ -131,6 +131,14 @@ public class Ventana extends JFrame {
 
         controles.add(btnDis);
 
+        //Boton para salir 
+        JButton btnSalir = new JButton("Salir");
+        btnSalir.addActionListener(e -> {
+            dispose();
+        }
+        );
+        controles.add(btnSalir);
+
     }
 
     private void dibujar(Graphics g, Pista.Vista vista) {
@@ -145,6 +153,10 @@ public class Ventana extends JFrame {
         g.drawLine(metaX, 25, metaX, lienzo.getHeight());
 
         int y = 35;
+
+        //Contadores de corredores 
+        g.setColor(Color.ORANGE);
+        g.drawString("Corredores: " + vista.corredores().size(), IZQ +250, 20);
 
         for (Pista.Estado c : vista.corredores()) {
             g.setColor(Color.DARK_GRAY);
