@@ -15,6 +15,8 @@ public class Ventana extends JFrame {
 
     private Point mouse;
 
+    private boolean mostrarD = false;
+
     public Ventana(Pista pista) {
         super("Carrera de Hilos");
 
@@ -118,6 +120,17 @@ public class Ventana extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
+
+        //Boton agregado para mostrar distancia entre ambos 
+        JButton btnDis = new JButton("Mostrar Distancia");
+        btnDis.addActionListener(e ->{
+            mostrarD = !mostrarD;
+            btnDis.setText(mostrarD ? "Ocultar Distancia " : "Mostrar Distancia ");
+            lienzo.repaint();
+        });
+
+        controles.add(btnDis);
+
     }
 
     private void dibujar(Graphics g, Pista.Vista vista) {
@@ -150,6 +163,12 @@ public class Ventana extends JFrame {
             g.setColor(Color.BLACK);
             g.fillOval(x +8, y + alto -6 , 14, 14);
             g.fillOval(x + ancho -22, y + alto -6 , 14, 14);
+
+            if(mostrarD ){
+                g.setColor(Color.BLACK);
+                g.drawString("Distancia: " + c.x() + " px", IZQ, y-5);
+
+            }
 
             y += ALTO;
         }
