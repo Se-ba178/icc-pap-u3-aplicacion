@@ -122,6 +122,8 @@ public class Ventana extends JFrame {
 
     private void dibujar(Graphics g, Pista.Vista vista) {
         int metaX = IZQ + pista.meta();
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setStroke(new BasicStroke(3));
 
         g.setColor(Color.BLACK);
         g.drawString("META", metaX - 15, 18);
@@ -136,13 +138,18 @@ public class Ventana extends JFrame {
             g.drawString(c.nombre(), 8, y + 19);
             g.drawLine(IZQ, y + 35, metaX, y + 35);
 
+            int x = IZQ +c.x();
+            int ancho = 65;
+            int alto =28;
+
+            // Rectangulo bus
             g.setColor(c.color());
-            g.fillRect(
-                IZQ + c.x(),
-                y,
-                Pista.LADO,
-                Pista.LADO
-            );
+            g.fillRoundRect(x, y, ancho, alto, 10, 10);
+
+            //Llantas
+            g.setColor(Color.BLACK);
+            g.fillOval(x +8, y + alto -6 , 14, 14);
+            g.fillOval(x + ancho -22, y + alto -6 , 14, 14);
 
             y += ALTO;
         }
@@ -153,14 +160,13 @@ public class Ventana extends JFrame {
         int y = 35;
 
         for (Pista.Estado c : vista.corredores()) {
-            Rectangle cuadrado = new Rectangle(
+            Rectangle carro = new Rectangle(
                 IZQ + c.x(),
                 y,
-                Pista.LADO,
-                Pista.LADO
+                65, 28
             );
 
-            if (mouse != null && cuadrado.contains(mouse)) {
+            if (mouse != null && carro.contains(mouse)) {
                 seleccionado = c.nombre();
                 break;
             }
